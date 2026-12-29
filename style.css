@@ -25,33 +25,6 @@ body {
 canvas {
   display: block;
 }
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  background-color: #0b0e1a;
-  color: #e2f1ff;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  overflow: hidden;
-}
-
-#game-container {
-  border: 2px solid #00f0ff;
-  border-radius: 10px;
-  box-shadow: 0 0 25px rgba(0, 240, 255, 0.25);
-  overflow: hidden;
-}
-
-canvas {
-  display: block;
-}
 
 /* Modal Pencere Stilleri */
 .modal {
@@ -79,6 +52,12 @@ canvas {
   box-shadow: 0 0 30px rgba(0, 240, 255, 0.35);
 }
 
+.modal-content.bio-modal {
+  background: #0f2119;
+  border-color: #00ff9d;
+  box-shadow: 0 0 30px rgba(0, 255, 157, 0.3);
+}
+
 .modal-header {
   display: flex;
   justify-content: space-between;
@@ -89,6 +68,10 @@ canvas {
 .modal-header h2 {
   font-size: 20px;
   color: #00f0ff;
+}
+
+.bio-modal .modal-header h2 {
+  color: #00ff9d;
 }
 
 .close-btn {
@@ -111,6 +94,11 @@ canvas {
   line-height: 1.5;
   margin-bottom: 20px;
   border-radius: 0 6px 6px 0;
+}
+
+.orbit-tip.bio-tip {
+  background: rgba(0, 255, 157, 0.08);
+  border-left-color: #00ff9d;
 }
 
 /* Devre Tahtası */
@@ -177,6 +165,58 @@ canvas {
   background: #3d1820;
 }
 
+/* Hücre Organelleri Izgarası */
+.organelle-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.organelle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #0a1712;
+  border: 1px solid #1e4d3a;
+  border-radius: 8px;
+  padding: 10px 14px;
+  gap: 12px;
+}
+
+.organelle-desc {
+  font-size: 14px;
+  color: #d7f5e8;
+}
+
+.cell-slot {
+  min-width: 130px;
+  padding: 8px 12px;
+  background: #142f24;
+  border: 2px solid #2e6f54;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 13px;
+  color: #9fd8bf;
+}
+
+.cell-slot.filled {
+  border-color: #00ff9d;
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.cell-slot.success {
+  background: #11382d;
+  border-color: #00ff9d;
+  box-shadow: 0 0 12px rgba(0, 255, 157, 0.4);
+}
+
+.cell-slot.error {
+  background: #3d1820;
+  border-color: #ff6b6b;
+}
+
 /* Eleman Tepsisi */
 .parts-tray {
   display: flex;
@@ -186,7 +226,8 @@ canvas {
   margin-bottom: 18px;
 }
 
-.part-btn {
+.part-btn,
+.cell-btn {
   background: #1b2240;
   color: #e2f1ff;
   border: 1px solid #00f0ff;
@@ -197,13 +238,25 @@ canvas {
   transition: all 0.15s;
 }
 
+.cell-btn {
+  background: #142f24;
+  border-color: #00ff9d;
+}
+
 .part-btn:hover:not(:disabled) {
   background: #00f0ff;
   color: #0b0e1a;
   font-weight: bold;
 }
 
-.part-btn:disabled {
+.cell-btn:hover:not(:disabled) {
+  background: #00ff9d;
+  color: #0b0e1a;
+  font-weight: bold;
+}
+
+.part-btn:disabled,
+.cell-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
@@ -243,8 +296,17 @@ canvas {
   color: #0b0e1a;
 }
 
+.btn.bio-primary {
+  background: #00ff9d;
+  color: #0b0e1a;
+}
+
 .btn.primary:hover {
   background: #5ef5ff;
+}
+
+.btn.bio-primary:hover {
+  background: #6bffc5;
 }
 
 .btn.secondary {
