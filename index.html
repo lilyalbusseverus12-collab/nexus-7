@@ -9,6 +9,60 @@
 </head>
 <body>
   <div id="game-container"></div>
+ <!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>NEXUS-7 | ST3LL4R</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Phaser 3 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.60.0/dist/phaser.min.js"></script>
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- Elektrik Devresi Mini Oyun Penceresi -->
+  <div id="circuit-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>⚡ POWER CORE: Devre Tamamlama</h2>
+        <button id="close-modal" class="close-btn">&times;</button>
+      </div>
+
+      <p class="orbit-tip">
+        <strong>ORBIT:</strong> Jeneratörü çalıştırmak için aşağıdaki devre elemanlarını soldan sağa doğru sırayla yuvalara yerleştirerek <strong>kapalı bir elektrik devresi</strong> oluştur.
+      </p>
+
+      <!-- Devre Yuvaları -->
+      <div class="circuit-board">
+        <div class="wire-line"></div>
+        <div class="slot" data-expected="pil" data-index="0">1. Yuva</div>
+        <div class="slot" data-expected="kablo" data-index="1">2. Yuva</div>
+        <div class="slot" data-expected="anahtar" data-index="2">3. Yuva</div>
+        <div class="slot" data-expected="ampul" data-index="3">4. Yuva</div>
+      </div>
+
+      <!-- Seçilebilecek Elemanlar -->
+      <div class="parts-tray">
+        <button class="part-btn" data-part="ampul">💡 Ampul</button>
+        <button class="part-btn" data-part="pil">🔋 Pil</button>
+        <button class="part-btn" data-part="anahtar">🔘 Anahtar</button>
+        <button class="part-btn" data-part="kablo">🔌 Kablo</button>
+      </div>
+
+      <!-- Sonuç / Geri Bildirim Alanı -->
+      <div id="circuit-feedback" class="feedback"></div>
+
+      <div class="modal-actions">
+        <button id="reset-circuit" class="btn secondary">Sıfırla</button>
+        <button id="check-circuit" class="btn primary">Devreyi Çalıştır</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
   <script type="module" src="src/main.js"></script>
 </body>
 </html>
