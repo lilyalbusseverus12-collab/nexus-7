@@ -9,26 +9,22 @@ class PowerCoreScene extends Phaser.Scene {
   preload() {
     const g = this.make.graphics({ x: 0, y: 0, add: false });
 
-    // Platform
     g.fillStyle(0x1b2240, 1);
     g.fillRect(0, 0, 200, 32);
     g.lineStyle(2, 0x00f0ff, 1);
     g.strokeRect(0, 0, 200, 32);
     g.generateTexture('platform', 200, 32);
 
-    // Ana Karakter - Araştırmacı
     g.clear();
     g.fillStyle(0x00f0ff, 1);
     g.fillRoundedRect(0, 0, 32, 48, 6);
     g.generateTexture('player', 32, 48);
 
-    // Enerji Hücresi
     g.clear();
     g.fillStyle(0xff9900, 1);
     g.fillCircle(12, 12, 10);
     g.generateTexture('cell', 24, 24);
 
-    // Jeneratör
     g.clear();
     g.fillStyle(0x2d3561, 1);
     g.fillRoundedRect(0, 0, 56, 68, 6);
@@ -36,13 +32,11 @@ class PowerCoreScene extends Phaser.Scene {
     g.strokeRoundedRect(0, 0, 56, 68, 6);
     g.generateTexture('generator', 56, 68);
 
-    // Güvenlik Kapısı (Kapalı - Turuncu)
     g.clear();
     g.fillStyle(0xff5500, 0.85);
     g.fillRect(0, 0, 28, 90);
     g.generateTexture('door_closed', 28, 90);
 
-    // Güvenlik Kapısı (Açık - Yeşil)
     g.clear();
     g.fillStyle(0x00ff9d, 0.55);
     g.fillRect(0, 0, 28, 90);
@@ -70,14 +64,12 @@ class PowerCoreScene extends Phaser.Scene {
       color: '#8fa3bf'
     });
 
-    // Zemin ve Platformlar
     this.platforms = this.physics.add.staticGroup();
     this.platforms.create(100, 540, 'platform').setScale(5, 1).refreshBody();
     this.platforms.create(220, 420, 'platform');
     this.platforms.create(520, 330, 'platform');
     this.platforms.create(700, 220, 'platform');
 
-    // Jeneratör
     this.generator = this.physics.add.staticSprite(640, 490, 'generator');
     this.promptText = this.add.text(555, 425, '[E] Devreyi Onar', {
       fontSize: '15px',
@@ -86,39 +78,31 @@ class PowerCoreScene extends Phaser.Scene {
       padding: { x: 6, y: 4 }
     }).setVisible(false);
 
-    // Güvenlik Kapısı
     this.door = this.physics.add.staticSprite(760, 479, 'door_closed');
 
-    // Oyuncu
     this.player = this.physics.add.sprite(80, 460, 'player');
     this.player.setBounce(0.1);
     this.player.setCollideWorldBounds(true);
 
-    // Enerji Hücreleri
     this.cells = this.physics.add.group({
       key: 'cell',
       repeat: 3,
       setXY: { x: 200, y: 150, stepX: 160 }
     });
 
-    this.cells.children.iterate((cell) => {
-      cell.setBounceY(0.4);
-    });
+    this.cells.children.iterate((cell) => cell.setBounceY(0.4));
 
-    // Çarpışmalar
     this.physics.add.collider(this.player, this.platforms);
     this.physics.add.collider(this.cells, this.platforms);
     this.doorCollider = this.physics.add.collider(this.player, this.door);
     this.physics.add.overlap(this.player, this.cells, this.collectCell, null, this);
 
-    // Açık kapıdan geçince Bölüm 2'ye geçiş
     this.physics.add.overlap(this.player, this.door, () => {
       if (this.circuitSolved) {
         this.scene.start('BiosphereScene', { score: this.score });
       }
     }, null, this);
 
-    // Klavye kontrolleri
     this.cursors = this.input.keyboard.createCursorKeys();
     this.keys = this.input.keyboard.addKeys('A,D,SPACE,E');
 
@@ -206,7 +190,7 @@ class PowerCoreScene extends Phaser.Scene {
           this.score += 50;
           this.scoreText.setText('Bilim Puanı: ' + this.score);
           this.door.setTexture('door_open');
-          this.doorCollider.active = false; // Oyuncu kapının içinden geçebilsin
+          this.doorCollider.active = false;
           this.promptText.setText('✓ Kapı Açık →').setColor('#00ff9d');
         }
         setTimeout(closeModal, 1800);
@@ -262,6 +246,8 @@ class PowerCoreScene extends Phaser.Scene {
 class BiosphereScene extends Phaser.Scene {
   constructor() {
     super('BiosphereScene');
+    this.cellSolved = false;
+    this.modalOpen = false;
   }
 
   init(data) {
@@ -271,27 +257,34 @@ class BiosphereScene extends Phaser.Scene {
   preload() {
     const g = this.make.graphics({ x: 0, y: 0, add: false });
 
-    // Yeşil temalı biyoloji platformu
     g.fillStyle(0x163829, 1);
     g.fillRect(0, 0, 200, 32);
     g.lineStyle(2, 0x00ff9d, 1);
     g.strokeRect(0, 0, 200, 32);
     g.generateTexture('bio_platform', 200, 32);
 
-    // Ana Karakter
     g.clear();
     g.fillStyle(0x00f0ff, 1);
     g.fillRoundedRect(0, 0, 32, 48, 6);
     g.generateTexture('player', 32, 48);
 
-    // Hücre Örneği (Toplanabilir)
     g.clear();
     g.fillStyle(0x7dffb3, 1);
     g.fillCircle(12, 12, 10);
     g.generateTexture('bio_sample', 24, 24);
+
+    // Hücre İnceleme Masası / Mikroskop
+    g.clear();
+    g.fillStyle(0x1e4d3a, 1);
+    g.fillRoundedRect(0, 0, 56, 68, 6);
+    g.lineStyle(2, 0x00ff9d, 1);
+    g.strokeRoundedRect(0, 0, 56, 68, 6);
+    g.generateTexture('bio_station', 56, 68);
   }
 
   create() {
+    this.cellSolved = false;
+    this.modalOpen = false;
     this.cameras.main.setBackgroundColor('#0d2118');
 
     this.add.text(20, 16, 'BÖLÜM 2: BIOSPHERE (Biyoloji Laboratuvarı)', {
@@ -305,21 +298,29 @@ class BiosphereScene extends Phaser.Scene {
       color: '#ffffff'
     });
 
-    this.add.text(20, 74, '🏅 Rozet Kazanıldı: Enerji Uzmanı', {
+    this.badgeText = this.add.text(20, 74, '🏅 Rozet: Enerji Uzmanı', {
       fontSize: '15px',
       color: '#ffd166'
     });
 
-    this.add.text(20, 565, 'Hareket: A/D veya Oklar | Zıpla: Space | Hücre örneklerini topla!', {
+    this.add.text(20, 565, 'Hareket: A/D veya Oklar | Zıpla: Space | Etkileşim: E', {
       fontSize: '14px',
       color: '#9fd8bf'
     });
 
-    // Platformlar
     this.platforms = this.physics.add.staticGroup();
     this.platforms.create(100, 540, 'bio_platform').setScale(5, 1).refreshBody();
     this.platforms.create(280, 430, 'bio_platform');
     this.platforms.create(560, 340, 'bio_platform');
+
+    // Hücre İnceleme İstasyonu
+    this.bioStation = this.physics.add.staticSprite(640, 490, 'bio_station');
+    this.bioPrompt = this.add.text(540, 425, '[E] Hücreyi İncele', {
+      fontSize: '15px',
+      color: '#00ff9d',
+      backgroundColor: '#0b1c15',
+      padding: { x: 6, y: 4 }
+    }).setVisible(false);
 
     // Oyuncu
     this.player = this.physics.add.sprite(80, 460, 'player');
@@ -333,9 +334,7 @@ class BiosphereScene extends Phaser.Scene {
       setXY: { x: 260, y: 200, stepX: 160 }
     });
 
-    this.samples.children.iterate((s) => {
-      s.setBounceY(0.35);
-    });
+    this.samples.children.iterate((s) => s.setBounceY(0.35));
 
     this.physics.add.collider(this.player, this.platforms);
     this.physics.add.collider(this.samples, this.platforms);
@@ -346,10 +345,102 @@ class BiosphereScene extends Phaser.Scene {
     });
 
     this.cursors = this.input.keyboard.createCursorKeys();
-    this.keys = this.input.keyboard.addKeys('A,D,SPACE');
+    this.keys = this.input.keyboard.addKeys('A,D,SPACE,E');
+
+    this.setupCellModal();
+  }
+
+  setupCellModal() {
+    const modal = document.getElementById('cell-modal');
+    const closeBtn = document.getElementById('close-cell-modal');
+    const resetBtn = document.getElementById('reset-cell');
+    const checkBtn = document.getElementById('check-cell');
+    const feedback = document.getElementById('cell-feedback');
+    const slots = Array.from(document.querySelectorAll('.cell-slot'));
+    const btns = Array.from(document.querySelectorAll('.cell-btn'));
+
+    const labels = {
+      cekirdek: '🟣 Çekirdek',
+      mitokondri: '⚡ Mitokondri',
+      kloroplast: '🌿 Kloroplast',
+      ribozom: '⚪ Ribozom'
+    };
+
+    const placed = [null, null, null, null];
+
+    const closeModal = () => {
+      modal.classList.add('hidden');
+      this.modalOpen = false;
+      this.physics.resume();
+    };
+
+    closeBtn.onclick = closeModal;
+
+    const resetBoard = () => {
+      for (let i = 0; i < placed.length; i++) placed[i] = null;
+      slots.forEach((slot) => {
+        slot.textContent = 'Seç...';
+        slot.className = 'cell-slot';
+      });
+      btns.forEach(btn => (btn.disabled = false));
+      feedback.textContent = '';
+      feedback.className = 'feedback';
+    };
+
+    resetBtn.onclick = resetBoard;
+
+    btns.forEach((btn) => {
+      btn.onclick = () => {
+        const emptyIdx = placed.indexOf(null);
+        if (emptyIdx === -1) return;
+
+        const org = btn.dataset.organelle;
+        placed[emptyIdx] = org;
+        slots[emptyIdx].textContent = labels[org];
+        slots[emptyIdx].classList.add('filled');
+        btn.disabled = true;
+      };
+    });
+
+    checkBtn.onclick = () => {
+      if (placed.includes(null)) {
+        feedback.textContent = 'ORBIT: Tüm organelleri yerleştirmeden modeli onaylayamazsın.';
+        feedback.className = 'feedback error';
+        return;
+      }
+
+      const expected = ['cekirdek', 'mitokondri', 'kloroplast', 'ribozom'];
+      const isCorrect = placed.every((val, i) => val === expected[i]);
+
+      if (isCorrect) {
+        slots.forEach(s => s.classList.add('success'));
+        feedback.textContent = 'Mükemmel! Bitki hücresi modeli tamamlandı ve yaşam destek sistemi aktif! (+50 Puan)';
+        feedback.className = 'feedback success';
+
+        if (!this.cellSolved) {
+          this.cellSolved = true;
+          this.score += 50;
+          this.scoreText.setText('Bilim Puanı: ' + this.score);
+          this.badgeText.setText('🏅 Rozetler: Enerji Uzmanı, Yaşam Bilimcisi');
+          this.bioPrompt.setText('✓ Hücre Tamamlandı').setColor('#00ff9d');
+        }
+        setTimeout(closeModal, 1800);
+      } else {
+        slots.forEach((s, i) => {
+          s.classList.toggle('error', placed[i] !== expected[i]);
+        });
+        feedback.textContent = 'ORBIT: Bazı organeller yanlış yerde! İpucu: Yönetim = Çekirdek, Enerji = Mitokondri, Fotosentez = Kloroplast, Protein = Ribozom.';
+        feedback.className = 'feedback error';
+      }
+    };
   }
 
   update() {
+    if (this.modalOpen) {
+      this.player.setVelocityX(0);
+      return;
+    }
+
     if (this.cursors.left.isDown || this.keys.A.isDown) {
       this.player.setVelocityX(-220);
     } else if (this.cursors.right.isDown || this.keys.D.isDown) {
@@ -360,6 +451,22 @@ class BiosphereScene extends Phaser.Scene {
 
     if ((this.cursors.up.isDown || this.keys.SPACE.isDown) && this.player.body.touching.down) {
       this.player.setVelocityY(-460);
+    }
+
+    const dist = Phaser.Math.Distance.Between(
+      this.player.x, this.player.y,
+      this.bioStation.x, this.bioStation.y
+    );
+
+    if (dist < 75 && !this.cellSolved) {
+      this.bioPrompt.setVisible(true);
+      if (Phaser.Input.Keyboard.JustDown(this.keys.E)) {
+        this.modalOpen = true;
+        this.physics.pause();
+        document.getElementById('cell-modal').classList.remove('hidden');
+      }
+    } else if (!this.cellSolved) {
+      this.bioPrompt.setVisible(false);
     }
   }
 }
